@@ -60,9 +60,23 @@ else:
 
     st.json(st.session_state.profile)
 
-    if st.button("Start Over"):
+    workout_type = st.selectbox(
+        "Select Workout Type", 
+        [
+            "Push Day",
+            "Pull Day",
+            "Leg Day", 
+            "Full Body"
+        ]
+    )
 
-        st.session_state.profile = {}
-        st.session_state.current_question = 0
+    if st.button("Generate Workout"):
 
-        st.rerun()
+        from services.workout_service import generate_workout
+
+        st.write("Profile Data:")
+        st.write(st.session_state.profile)
+
+        workout = generate_workout(st.session_state.profile, workout_type)
+
+        st.markdown(workout)
