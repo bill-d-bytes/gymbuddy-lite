@@ -1,6 +1,7 @@
 import streamlit as st
 from services.profile_services import QUESTIONS
-
+from services.workout_service import generate_workout
+from services.workout_logger import save_workout, laod_workouts
 # Page Config
 
 st.set_page_config(
@@ -57,8 +58,11 @@ if current_index < len(QUESTIONS):
 else: 
     st.success("Profile Completed")
     st.subheader("Your Fitness Profile")
-
     st.json(st.session_state.profile)
+    st.divider()
+
+    # WOrkout Generator
+    st.subheader("Generate Workout")
 
     workout_type = st.selectbox(
         "Select Workout Type", 
@@ -70,13 +74,70 @@ else:
         ]
     )
 
+
     if st.button("Generate Workout"):
 
-        from services.workout_service import generate_workout
+        st.session_state.workout_plan = generate_workout(
+            st.session_state.profile, 
+            workout_type
+        )
+    if st.session_state.workout_plan:
 
-        st.write("Profile Data:")
-        st.write(st.session_state.profile)
+        st.markdown(st.session_state.workout_plan)
+    st.divider()
 
-        workout = generate_workout(st.session_state.profile, workout_type)
 
-        st.markdown(workout)
+# Workout Logger
+
+st.subheader("Log Workout")
+
+exercise = st.text_input("Exercise")
+
+weight = st.number_input(
+    "Weight(KG)",
+    min_value=0.0,
+    step=2.5
+)
+
+reps = st.number_input(
+    "Reps",
+    min_value=1,
+    step=1
+)
+
+if st.button("Save Workout"):
+
+    save_workout(
+        exercise,
+        weight,
+        reps,
+    )
+
+    st.success("Workout Saved")
+
+    st.rerun()
+
+st.divider()
+
+# Workout History
+
+st.subheader("Workout History")
+
+workouts = laod_workouts()
+
+if workouts:
+
+    for workouts in workouts:
+
+        st.write(
+            f"""
+            {workouts['exercise']} |
+            {workouts['weight']} kg x 
+            {workouts["reps"]} reps
+            """
+        )
+    else:
+
+        st.info("No Workouts logged yet")
+
+        
