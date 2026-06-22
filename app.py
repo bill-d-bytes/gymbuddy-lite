@@ -1,6 +1,8 @@
 import streamlit as st
 from services.profile_services import QUESTIONS
-
+from services.workout_service import generate_workout
+from services.workout_logger import save_workout, laod_workouts
+import pandas as pd
 # Page Config
 
 st.set_page_config(
@@ -17,6 +19,9 @@ if "profile" not in st.session_state:
 
 if "current_question" not in st.session_state:
     st.session_state.current_question = 0
+
+if "workout_plan" not in st.session_state:
+    st.session_state.workout_plan = None
 
 # Get current QUESTIONS
 
@@ -57,12 +62,139 @@ if current_index < len(QUESTIONS):
 else: 
     st.success("Profile Completed")
     st.subheader("Your Fitness Profile")
-
     st.json(st.session_state.profile)
+    st.divider()
 
-    if st.button("Start Over"):
+    # WOrkout Generator
+    st.subheader("Generate Workout")
 
-        st.session_state.profile = {}
-        st.session_state.current_question = 0
+    workout_type = st.selectbox(
+        "Select Workout Type", 
+        [
+            "Push Day",
+            "Pull Day",
+            "Leg Day", 
+            "Full Body"
+        ]
+    )
 
-        st.rerun()
+
+    if st.button("Generate Workout"):
+
+        st.session_state.workout_plan = generate_workout(
+            st.session_state.profile, 
+            workout_type
+        )
+    if st.session_state.get("workout_plan"):
+
+        st.markdown(st.session_state.workout_plan)
+        st.divider()
+
+        # Workout Logger
+
+        st.subheader("Log Workout")
+
+        exercise = st.text_input("Exercise")
+
+        weight = st.number_input(
+            "Weight(KG)",
+            min_value=0.0,
+            step=2.5
+        )
+
+        reps = st.number_input(
+            "Reps",
+            min_value=1,
+            step=1
+        )
+
+        if st.button("Save Workout"):
+
+            save_workout(
+                exercise,
+                weight,
+                reps,
+            )
+
+            st.success("Workout Saved")
+
+            st.rerun()
+
+        st.divider()
+
+        # Workout History
+
+        st.subheader("Workout History")
+
+        workouts = laod_workouts()
+
+        if workouts:
+
+            for workouts in workouts:
+
+                st.write(
+                    f"""
+                    {workouts['exercise']} |
+                    {workouts['weight']} kg x 
+                    {workouts["reps"]} reps
+                    """
+                )
+        else:
+
+            st.info("No Workouts logged yet")
+    else:
+        st.divider()
+        st.info("Generate a workout first to unlock workout logging and history.")
+
+    
+    workouts = laod_workouts()
+
+#Dashboard
+
+    if workouts:
+        df = pd.DataFrame(workouts)
+    
+        st.divider()
+        st.subheader("Dashboard")
+
+        col1, col2, col3, = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Total Workouts",
+                len(df)
+            )
+        with col2:
+            st.metric(
+                "Exercise Tracked",
+                df["exercise"].nunique()
+            )
+
+        with col3:
+            st.metric(
+                "Current Goal",
+                st.session_state.profile["goal"]
+            )
+        st.divider()
+
+        selected_exercise = st.selectbox(
+            "Select Exercise", 
+            df["exercise"].unique()
+        )
+
+        exercise_df = df[
+            df["exercise"] == selected_exercise
+        ]
+
+        st.subheader(
+            f"{selected_exercise} Progress"
+        )
+
+        st.line_chart(
+            exercise_df["weight"]
+        )
+
+        st.metric(
+            "Best Lift",
+            f"{exercise_df["weight"].max()} kg"
+        )
