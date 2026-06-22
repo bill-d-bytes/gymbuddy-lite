@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from datetime import datetime
 
 WORKOUT_FILE = Path("data/workouts.json")
 
@@ -12,7 +13,8 @@ def save_workout(exercise, weight, reps):
     workouts = laod_workouts()
 
     workouts.append(
-        {
+        {   
+            "date": datetime.now().strftime("%Y-%m-%d"),
             "exercise": exercise,
             "weight": weight,
             "reps": reps
