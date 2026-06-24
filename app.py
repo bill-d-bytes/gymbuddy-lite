@@ -2,6 +2,7 @@ import streamlit as st
 from services.profile_services import QUESTIONS
 from services.workout_service import generate_workout
 from services.workout_logger import save_workout, laod_workouts
+from services.coach_services import analyze_progress
 import pandas as pd
 # Page Config
 
@@ -198,3 +199,17 @@ else:
             "Best Lift",
             f"{exercise_df["weight"].max()} kg"
         )
+
+# AI Progress Coach
+    
+    st.divider()
+
+    st.header("AI Progress Coach")
+
+    if st.button("Analyze My Progress"):
+
+        analysis = analyze_progress(
+            st.session_state.profile
+        )
+
+        st.markdown(analysis)

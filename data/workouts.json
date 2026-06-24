@@ -1,20 +1,3 @@
 [
-    {
-        "date": "2026-06-22",
-        "exercise": "Deadlifts",
-        "weight": 90.0,
-        "reps": 10
-    },
-    {
-        "date": "2026-06-22",
-        "exercise": "Bent-Over Barbell Rows",
-        "weight": 50.0,
-        "reps": 7
-    },
-    {
-        "date": "2026-06-22",
-        "exercise": "Deadlifts",
-        "weight": 100.0,
-        "reps": 5
-    }
+    
 ]
