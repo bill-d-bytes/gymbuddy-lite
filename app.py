@@ -63,7 +63,21 @@ if current_index < len(QUESTIONS):
 else: 
     st.success("Profile Completed")
     st.subheader("Your Fitness Profile")
-    st.json(st.session_state.profile)
+    profile = st.session_state.profile
+
+    st.info(
+        f"""
+
+        Goal: {profile['goal']}
+        
+        Weight: {profile['weight']} kg
+        
+        Training Days: {profile['days_per_week']}
+
+        Experience: {profile['experience']}
+
+        """
+    )
     st.divider()
 
     # WOrkout Generator
@@ -197,7 +211,7 @@ else:
 
         st.metric(
             "Best Lift",
-            f"{exercise_df["weight"].max()} kg"
+            f"{exercise_df['weight'].max()} kg"
         )
 
 # AI Progress Coach
@@ -207,9 +221,27 @@ else:
     st.header("AI Progress Coach")
 
     if st.button("Analyze My Progress"):
+        from services.coach_services import analyze_progress
 
         analysis = analyze_progress(
             st.session_state.profile
         )
+        # st.write(type(analysis)) #For Debugging 
 
-        st.markdown(analysis)
+        st.subheader("Strengths")
+        for item in analysis.strengths:
+            st.success(item)
+        
+        st.subheader("Weaknesses")
+        for item in analysis.weaknesses:
+            st.warning(item)
+
+        st.subheader("Recommendations")
+        for item in analysis.recommendations:
+            st.info(item)
+
+        st.subheader("Next Steps")
+        for item in analysis.next_steps:
+            st.write(f"• {item}")
+
+        

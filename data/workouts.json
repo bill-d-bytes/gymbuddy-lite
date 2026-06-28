@@ -1,3 +1,20 @@
 [
-    
+    {
+        "date": "2026-06-28",
+        "exercise": "Bench Press",
+        "weight": 25.0,
+        "reps": 11
+    },
+    {
+        "date": "2026-06-28",
+        "exercise": "Bench Press",
+        "weight": 30.0,
+        "reps": 8
+    },
+    {
+        "date": "2026-06-28",
+        "exercise": "Bench Press",
+        "weight": 32.5,
+        "reps": 5
+    }
 ]

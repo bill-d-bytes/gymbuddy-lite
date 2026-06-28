@@ -1,8 +1,9 @@
 from llm import llm
 from prompts.coach_prompt import coach_prompt
 from services.workout_logger import laod_workouts
+from schemas.progress_schema import ProgressAnalysis
 
-def analyze_progress(profile):
+def analyze_progress(profile) -> ProgressAnalysis:
 
     workouts = laod_workouts()
 
@@ -25,6 +26,8 @@ def analyze_progress(profile):
         workout_history = workout_history,
     )
 
-    response = llm.invoke(prompt)
+    structured_llm = llm.with_structured_output(ProgressAnalysis)
 
-    return response.content
+    response = structured_llm.invoke(prompt)
+
+    return ProgressAnalysis.parse_obj(response)
